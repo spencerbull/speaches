@@ -1,0 +1,55 @@
+# Speaches - OpenAI-compatible Whisper server
+# Run this on a separate machine (e.g., darkporgs) to isolate whisper inference
+#
+# Usage:
+#   docker compose up -d
+#
+# Test:
+#   curl http://localhost:8000/health
+#   curl -X POST http://localhost:8000/v1/audio/transcriptions \
+#     -H "Content-Type: multipart/form-data" \
+#     -F "file=@test.mp3" \
+#     -F "model=Systran/faster-whisper-base"
+#
+# Models available:
+#   - Systran/faster-whisper-tiny
+#   - Systran/faster-whisper-base
+#   - Systran/faster-whisper-small
+#   - Systran/faster-whisper-medium
+#   - Systran/faster-whisper-large-v2
+#   - Systran/faster-whisper-large-v3
+
+services:
+  speaches:
+    container_name: speaches
+    image: ghcr.io/speaches-ai/speaches:latest-cuda-12.6.3
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Default model to load (can be overridden per-request)
+      - WHISPER__MODEL=Systran/faster-whisper-base
+      # Timeout before unloading unused model (seconds)
+      - WHISPER__TTL=300
+      # Device: cuda or cpu
+      - WHISPER__INFERENCE_DEVICE=cuda
+      # Compute type: float16 for GPU, int8 for CPU
+      - WHISPER__COMPUTE_TYPE=float16
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://0.0.0.0:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  hf-hub-cache:
