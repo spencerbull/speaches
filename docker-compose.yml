@@ -9,7 +9,7 @@
 #   curl -X POST http://localhost:8000/v1/audio/transcriptions \
 #     -H "Content-Type: multipart/form-data" \
 #     -F "file=@test.mp3" \
-#     -F "model=Systran/faster-whisper-base"
+#     -F "model=Systran/faster-whisper-large-v3"
 #
 # Models available:
 #   - Systran/faster-whisper-tiny
@@ -28,7 +28,7 @@ services:
       - "8000:8000"
     environment:
       # Default model to load (can be overridden per-request)
-      - WHISPER__MODEL=Systran/faster-whisper-base
+      - WHISPER__MODEL=${WHISPER_MODEL:-Systran/faster-whisper-large-v3}
       # Timeout before unloading unused model (seconds)
       - WHISPER__TTL=300
       # Device: cuda or cpu

@@ -25,14 +25,14 @@ Set these environment variables before starting knowledge-engine:
 ```bash
 export STT_BACKEND=external
 export STT_EXTERNAL_ENDPOINT=http://darkporgs:8000/v1
-export STT_EXTERNAL_MODEL=Systran/faster-whisper-base
+export STT_EXTERNAL_MODEL=Systran/faster-whisper-large-v3
 ```
 
 Or add to your `.env` file:
 ```
 STT_BACKEND=external
 STT_EXTERNAL_ENDPOINT=http://darkporgs:8000/v1
-STT_EXTERNAL_MODEL=Systran/faster-whisper-base
+STT_EXTERNAL_MODEL=Systran/faster-whisper-large-v3
 ```
 
 Then restart knowledge-engine:
@@ -43,7 +43,7 @@ docker compose up -d worker backend
 ## Available Models
 
 - `Systran/faster-whisper-tiny` - Fastest, lowest accuracy
-- `Systran/faster-whisper-base` - Good balance (default)
+- `Systran/faster-whisper-base` - Good balance
 - `Systran/faster-whisper-small` - Better accuracy
 - `Systran/faster-whisper-medium` - High accuracy
 - `Systran/faster-whisper-large-v2` - Best accuracy (most VRAM)
@@ -56,8 +56,11 @@ Test transcription directly:
 curl -X POST http://darkporgs:8000/v1/audio/transcriptions \
   -H "Content-Type: multipart/form-data" \
   -F "file=@test.mp3" \
-  -F "model=Systran/faster-whisper-base"
+  -F "model=Systran/faster-whisper-large-v3"
 ```
+
+The default `speaches/docker-compose.yml` now boots with `large-v3` unless
+overridden via `WHISPER_MODEL`.
 
 ## Troubleshooting
 
